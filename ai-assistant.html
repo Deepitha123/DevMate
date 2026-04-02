@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevMate AI Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .header h1 {
+      color: #2d3748;
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .back-btn {
+      background: transparent;
+      color: #667eea;
+      border: 2px solid #667eea;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: absolute;
+      top: 30px;
+      left: 30px;
+    }
+
+    .back-btn:hover {
+      background: #667eea;
+      color: white;
+    }
+
+    .question-card {
+      background: #f7fafc;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 30px;
+      border-left: 4px solid #667eea;
+    }
+
+    .question-card h3 {
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .question-text {
+      color: #4a5568;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-size: 1rem;
+    }
+
+    .user-info {
+      font-size: 0.9rem;
+      color: #718096;
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .ai-response-section {
+      margin-top: 30px;
+    }
+
+    .generate-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 auto;
+    }
+
+    .generate-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      margin: 30px 0;
+      color: #4a5568;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .ai-response {
+      display: none;
+      background: linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 100%);
+      border-radius: 12px;
+      padding: 25px;
+      margin-top: 20px;
+      border: 2px solid #81d4fa;
+    }
+
+    .ai-response h3 {
+      color: #0d47a1;
+      margin-bottom: 15px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-response-text {
+      color: #1565c0;
+      line-height: 1.7;
+      font-size: 1rem;
+      white-space: pre-wrap;
+    }
+
+    .code-block {
+      background: #2d3748;
+      color: #e2e8f0;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+    }
+
+    .error-message {
+      display: none;
+      background: #fed7d7;
+      color: #c53030;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      border-left: 4px solid #e53e3e;
+    }
+
+    .retry-btn {
+      background: #e53e3e;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.3s ease;
+    }
+
+    .retry-btn:hover {
+      background: #c53030;
+    }
+
+    @media (max-width: 768px) {
+      .back-btn {
+        position: static;
+        margin-bottom: 20px;
+      }
+      
+      .container {
+        padding: 30px 20px;
+        margin: 10px;
+      }
+      
+      .header h1 {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="back-btn" onclick="goBack()">← Back to Questions</button>
+  
+  <div class="container">
+    <div class="header">
+      <h1>🤖 AI Assistant</h1>
+      <p>Get instant AI-powered solutions to your coding questions</p>
+    </div>
+
+    <div class="question-card">
+      <h3>Your Question:</h3>
+      <div class="question-text" id="questionText">Loading your question...</div>
+      <div class="user-info" id="userInfo"></div>
+    </div>
+
+    <div class="ai-response-section">
+      <button class="generate-btn" id="generateBtn" onclick="generateAIResponse()">
+        <span>🚀</span>
+        Generate AI Response
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <p>AI is analyzing your question and generating a response...</p>
+      </div>
+
+      <div class="ai-response" id="aiResponse">
+        <h3>
+          <span>🤖</span>
+          AI Assistant Response
+        </h3>
+        <div class="ai-response-text" id="aiResponseText"></div>
+      </div>
+
+      <div class="error-message" id="errorMessage">
+        <strong>Oops! Something went wrong.</strong>
+        <p id="errorText"></p>
+        <button class="retry-btn" onclick="generateAIResponse()">Try Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // IMPORTANT: Move API key to server-side in production!
+    // This is exposed and insecure for demonstration purposes only
+    const OPENROUTER_API_KEY = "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"; // Replace with your actual key
+    const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+
+    let questionData = null;
+
+    function loadQuestionData() {
+      try {
+        // Try to get data from URL parameters first
+        const urlParams = new URLSearchParams(window.location.search);
+        const dataParam = urlParams.get('data');
+        
+        if (dataParam) {
+          questionData = JSON.parse(decodeURIComponent(dataParam));
+        } else {
+          // Fallback to session storage
+          const storedData = sessionStorage.getItem('userQuestion');
+          if (storedData) {
+            questionData = JSON.parse(storedData);
+          }
+        }
+
+        if (questionData) {
+          // Fixed template literal syntax
+          document.getElementById('questionText').textContent = questionData.question;
+          if (questionData.username && questionData.timestamp) {
+            document.getElementById('userInfo').textContent = 
+              `Asked by: ${questionData.username} • ${new Date(questionData.timestamp).toLocaleString()}`;
+          }
+        } else {
+          document.getElementById('questionText').textContent = 
+            'No question found. Please go back and ask a question first.';
+          document.getElementById('generateBtn').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error loading question data:', error);
+        document.getElementById('questionText').textContent = 
+          'Error loading question. Please try again.';
+      }
+    }
+
+    async function generateAIResponse() {
+      if (!questionData || !questionData.question) {
+        alert('No question found. Please go back and ask a question first.');
+        return;
+      }
+
+      // Check if API key is configured
+      if (OPENROUTER_API_KEY === "YOUR_API_KEY_HERE") {
+        alert('API key not configured. Please set up your OpenRouter API key.');
+        return;
+      }
+
+      const generateBtn = document.getElementById('generateBtn');
+      const loading = document.getElementById('loading');
+      const aiResponse = document.getElementById('aiResponse');
+      const errorMessage = document.getElementById('errorMessage');
+
+      // Reset UI state
+      generateBtn.style.display = 'none';
+      loading.style.display = 'block';
+      aiResponse.style.display = 'none';
+      errorMessage.style.display = 'none';
+
+      try {
+        const response = await fetch(OPENROUTER_BASE_URL + "/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${OPENROUTER_API_KEY}`, // Fixed template literal
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "mistralai/mixtral-8x7b-instruct",
+            messages: [
+              {
+                role: "system",
+                content: `You are 'DevMate AI', a helpful and professional coding mentor who assists developers with programming questions, debugging, and software design. You are knowledgeable in multiple programming languages and frameworks. 
+
+                Provide clear, detailed responses with:
+                1. A brief explanation of the issue
+                2. Step-by-step solution with code examples
+                3. Best practices and tips to prevent similar issues
+                4. Additional resources if helpful
+
+                Format code blocks properly and be encouraging while maintaining professionalism.`
+              },
+              {
+                role: "user",
+                content: questionData.question
+              }
+            ],
+            temperature: 0.7,
+            max_tokens: 2000
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.text();
+          throw new Error(`API request failed with status ${response.status}: ${errorData}`);
+        }
+
+        const data = await response.json();
+        
+        // Check if response has expected structure
+        if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+          throw new Error('Invalid response format from API');
+        }
+
+        const aiResponseText = data.choices[0].message.content;
+
+        // Format the response for better display
+        const formattedResponse = formatAIResponse(aiResponseText);
+
+        loading.style.display = 'none';
+        document.getElementById('aiResponseText').innerHTML = formattedResponse;
+        aiResponse.style.display = 'block';
+
+      } catch (error) {
+        console.error('AI API Error:', error);
+        loading.style.display = 'none';
+        document.getElementById('errorText').textContent = 
+          `Failed to get AI response: ${error.message}`;
+        errorMessage.style.display = 'block';
+        generateBtn.style.display = 'flex';
+      }
+    }
+
+    function formatAIResponse(text) {
+      if (!text) return '';
+      
+      // Convert code blocks (fixed regex)
+      text = text.replace(/```(\w+)?\n([\s\S]*?)```/g, '<div class="code-block">$2</div>');
+      
+      // Convert inline code
+      text = text.replace(/`([^`]+)`/g, '<code style="background: #f1f3f4; padding: 2px 6px; border-radius: 3px; font-family: monospace; color: #d73a49;">$1</code>');
+      
+      // Convert line breaks to HTML
+      text = text.replace(/\n/g, '<br>');
+      
+      // Make numbered lists more readable
+      text = text.replace(/^(\d+\.\s)/gm, '<br><strong>$1</strong>');
+      
+      // Make headers bold
+      text = text.replace(/^(#{1,3}\s)(.*$)/gm, '<br><strong>$2</strong><br>');
+      
+      return text;
+    }
+
+    function goBack() {
+      // Try to go back in history, otherwise redirect to main page
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = 'index.html'; // Adjust path as needed
+      }
+    }
+
+    // Load question data when page loads
+    document.addEventListener('DOMContentLoaded', loadQuestionData);
+  </script>
+</body>
+</html>

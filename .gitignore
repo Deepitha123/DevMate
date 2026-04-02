@@ -1,0 +1,43 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Output and Assets
+*.wav
+*.mp4
+*.png
+*.jpg
+*.jpeg
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+myenv/
+repoanalyzer/GitHub_Repo_Analyzer/myenv/
+VIDEO_SUMMARIZER/myenv/
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Large Models / Weights
+models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.h5
+*.onnx
+video_summarizer/models/
+
